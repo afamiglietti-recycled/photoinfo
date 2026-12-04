@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sun &amp; Moon Map</title>
+  <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div id="map"></div>
+
+  <aside id="panel">
+    <section>
+      <h2>Location</h2>
+      <form id="searchForm" class="row">
+        <input id="search" type="text" placeholder="Search a place or address…">
+        <button type="submit">Search</button>
+      </form>
+      <ul id="searchResults" class="results"></ul>
+      <p class="hint">Search by OpenStreetMap Nominatim. Your search text goes to them, not to this site.</p>
+      <form id="coordForm" class="row">
+        <input id="coords" type="text" placeholder="lat, long  (e.g. 40.7128, -74.0060)">
+        <button type="submit">Go</button>
+      </form>
+      <p class="hint">Or click the map to drop a pin (drag it to move).</p>
+    </section>
+
+    <section>
+      <h2>Date &amp; time <span class="sub">(your device's time)</span></h2>
+      <div class="row">
+        <button id="prevDay" title="Previous day">◀</button>
+        <input id="date" type="date">
+        <button id="nextDay" title="Next day">▶</button>
+      </div>
+      <div class="row">
+        <input id="time" type="time" step="60">
+        <button id="nowBtn">Now</button>
+      </div>
+      <input id="slider" type="range" min="0" max="1439" step="1">
+      <div class="ticks"><span>0:00</span><span>6:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+    </section>
+
+    <div id="noPoint" class="hint big">Click the map to choose a point.</div>
+
+    <div id="info" hidden>
+      <section>
+        <h2><span class="swatch sun"></span>Sun</h2>
+        <table>
+          <tr><td>Direction</td><td id="sunAz"></td></tr>
+          <tr><td>Altitude</td><td id="sunAlt"></td></tr>
+          <tr><td>Sunrise</td><td id="sunrise"></td></tr>
+          <tr><td>Sunset</td><td id="sunset"></td></tr>
+          <tr><td>Solar noon</td><td id="solarNoon"></td></tr>
+        </table>
+      </section>
+
+      <section>
+        <h2><span class="swatch moon"></span>Moon</h2>
+        <table>
+          <tr><td>Direction</td><td id="moonAz"></td></tr>
+          <tr><td>Altitude</td><td id="moonAlt"></td></tr>
+          <tr><td>Phase</td><td id="moonPhase"></td></tr>
+          <tr><td>Illuminated</td><td id="moonIllum"></td></tr>
+          <tr><td>Moonrise</td><td id="moonrise"></td></tr>
+          <tr><td>Moonset</td><td id="moonset"></td></tr>
+        </table>
+      </section>
+
+      <section>
+        <h2>Golden &amp; blue hour</h2>
+        <table>
+          <tr><td>Morning blue</td><td id="blueAM"></td></tr>
+          <tr><td>Morning golden</td><td id="goldenAM"></td></tr>
+          <tr><td>Evening golden</td><td id="goldenPM"></td></tr>
+          <tr><td>Evening blue</td><td id="bluePM"></td></tr>
+        </table>
+        <p class="hint">Golden: sun between 6° and −4°. Blue: sun between −4° and −6°.</p>
+      </section>
+    </div>
+
+    <section>
+      <h2>Show on map</h2>
+      <div id="layerToggles" class="toggles"></div>
+      <p class="hint">Dashed line = below the horizon. On the sun/moon path, the center of the
+        circle is straight overhead and the ring is the horizon.</p>
+    </section>
+  </aside>
+
+  <script src="/static/vendor/leaflet/leaflet.js"></script>
+  <script src="/static/vendor/suncalc/suncalc.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

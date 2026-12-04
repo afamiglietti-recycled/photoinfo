@@ -1,0 +1,80 @@
+"""Security and basic behaviour tests. Run with:  python -m pytest"""
+
+import pytest
+
+from app import CSP, app
+
+
+@pytest.fixture
+def client():
+    return app.test_client()
+
+
+def test_debug_is_off():
+    assert app.debug is False
+    assert app.config["DEBUG"] is False
+
+
+def test_index_served_with_security_headers(client):
+    r = client.get("/")
+    assert r.status_code == 200
+    assert b"Sun &amp; Moon Map" in r.data
+    assert r.headers["Content-Security-Policy"] == CSP
+    assert "script-src 'self'" in CSP and "unsafe" not in CSP
+    assert r.headers["X-Content-Type-Options"] == "nosniff"
+    assert r.headers["X-Frame-Options"] == "DENY"
+    assert "Set-Cookie" not in r.headers
+
+
+@pytest.mark.parametrize("path", [
+    "/static/app.js",
+    "/static/style.css",
+    "/static/vendor/leaflet/leaflet.js",
+    "/static/vendor/leaflet/leaflet.css",
+    "/static/vendor/leaflet/images/marker-icon.png",
+    "/static/vendor/suncalc/suncalc.js",
+])
+def test_static_files(client, path):
+    r = client.get(path)
+    assert r.status_code == 200
+    assert "Content-Security-Policy" in r.headers
+
+
+@pytest.mark.parametrize("path", [
+    "/app.py",
+    "/wsgi.py",
+    "/requirements.txt",
+    "/static/../app.py",
+    "/static/..%2fapp.py",
+    "/static/%2e%2e/app.py",
+    "/static/..%5capp.py",
+    "/static/vendor/../../app.py",
+    "/static//etc/passwd",
+    "/static/C:/Windows/win.ini",
+    "/.git/config",
+    "/.env",
+    "/console",  # Werkzeug debugger console must not exist
+])
+def test_no_access_outside_static(client, path):
+    r = client.get(path, follow_redirects=True)  # "//" is first redirected to "/"
+    assert r.status_code == 404
+    assert b"import" not in r.data and b"Flask" not in r.data
+
+
+@pytest.mark.parametrize("method", ["post", "put", "delete", "patch"])
+def test_only_get_allowed(client, method):
+    assert getattr(client, method)("/", data="x").status_code == 405
+    assert getattr(client, method)("/static/app.js", data="x").status_code == 405
+
+
+# Registered at import time: Flask refuses new routes after the first request.
+@app.get("/__boom_test")
+def _boom():
+    raise RuntimeError("secret detail")
+
+
+def test_errors_reveal_nothing(client):
+    r = client.get("/__boom_test")
+    assert r.status_code == 500
+    assert b"secret detail" not in r.data
+    assert b"Traceback" not in r.data

@@ -1,0 +1,7 @@
+# GitHub opens a pull request when a pinned Python package has an update or security fix.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
