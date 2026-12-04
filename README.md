@@ -4,12 +4,18 @@ A web page that shows the direction of the sun and moon from any point on a map,
 date and time, plus sunrise/sunset, moonrise/moonset, the sun's path, moon phase, and
 golden/blue hour.
 
+For the next 48 hours it also shows a weather forecast: cloud cover by altitude, a
+side view of the sun's (or moon's) ray passing through the cloud layers toward the
+horizon, an hour-by-hour strip above the time slider, and conditions (rain, visibility,
+fog, wind, temperature, haze/smoke).
+
 ## Privacy by design
 - All astronomy runs in the visitor's browser. The server never receives the chosen
   location, date or time.
 - The server stores nothing: no database, cookies, sessions, local storage or uploads.
 - Outside services the browser talks to directly: OpenStreetMap (street tiles), Esri
-  (satellite tiles) and OpenStreetMap Nominatim (place search, only when you search).
+  (satellite tiles), OpenStreetMap Nominatim (place search, only when you search) and
+  Open-Meteo (weather, when you drop a pin: the pin and 32 points up to 100 km around it).
 - The web server keeps its normal access logs (visitor IP, page requested).
 
 ## Run locally
@@ -27,6 +33,9 @@ See [DEPLOY.md](DEPLOY.md) (Reclaim Cloud, auto-deploy from GitHub).
 - `app.py` – Flask app: serves `static/` with strict security headers
 - `wsgi.py` – entry point for Apache/mod_wsgi on the server
 - `static/` – the page (`index.html`, `app.js`, `style.css`)
+- `static/weather.js` – fetches and interprets Open-Meteo data (clouds from the ECMWF
+  model, surface weather from the best local model, haze from the air-quality API)
+- `static/weatherview.js` – draws the cloud chart, hour strip, ray view and conditions
 - `static/vendor/` – Leaflet 1.9.4 and SunCalc 1.9.0, bundled so no third-party script
   CDN is involved (BSD-2 licenses included)
 - `tests/` – checks for debug mode, path traversal, methods, headers, error pages

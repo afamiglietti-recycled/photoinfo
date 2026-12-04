@@ -37,6 +37,7 @@
         <input id="time" type="time" step="60">
         <button id="nowBtn">Now</button>
       </div>
+      <div id="wxStrip" class="wx-strip" hidden></div>
       <input id="slider" type="range" min="0" max="1439" step="1">
       <div class="ticks"><span>0:00</span><span>6:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
     </section>
@@ -77,6 +78,36 @@
         </table>
         <p class="hint">Golden: sun between 6° and −4°. Blue: sun between −4° and −6°.</p>
       </section>
+
+      <section id="wxSection">
+        <h2>Weather
+          <span class="toggle-group">
+            <button id="unitImperial" class="unit on" type="button">ft · °F</button><button id="unitMetric" class="unit" type="button">m · °C</button>
+          </span>
+        </h2>
+        <div id="wxStatus" class="hint"></div>
+        <div id="wxBody" hidden>
+          <h3>Clouds over the pin, next 48 hours</h3>
+          <div id="wxChart"></div>
+          <p class="hint">Darker = more cloud. Orange line = selected time, blue dashed = now. Click to jump to an hour.</p>
+          <div id="wxLayers" class="wx-layers"></div>
+
+          <h3>Through the clouds
+            <span class="toggle-group">
+              <button id="raySun" class="unit on" type="button">Sun</button><button id="rayMoon" class="unit" type="button">Moon</button>
+            </span>
+          </h3>
+          <div id="wxRay"></div>
+          <div id="wxRayText" class="wx-layers"></div>
+
+          <h3>Conditions</h3>
+          <table id="wxTable"></table>
+        </div>
+        <p class="hint">Model forecast from <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a>
+          (CC BY 4.0). Clouds: ECMWF global model (about 25 km detail); other conditions: best
+          local model. Cloud heights and amounts are estimates. When you drop a pin, its location and
+          points up to 100 km around it are sent to Open-Meteo.</p>
+      </section>
     </div>
 
     <section>
@@ -89,6 +120,8 @@
 
   <script src="/static/vendor/leaflet/leaflet.js"></script>
   <script src="/static/vendor/suncalc/suncalc.js"></script>
+  <script src="/static/weather.js"></script>
+  <script src="/static/weatherview.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>

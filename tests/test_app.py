@@ -26,8 +26,19 @@ def test_index_served_with_security_headers(client):
     assert "Set-Cookie" not in r.headers
 
 
+def test_csp_allows_only_expected_outside_hosts():
+    connect = next(p for p in CSP.split("; ") if p.startswith("connect-src"))
+    assert set(connect.split()[1:]) == {
+        "https://nominatim.openstreetmap.org",
+        "https://api.open-meteo.com",
+        "https://air-quality-api.open-meteo.com",
+    }
+
+
 @pytest.mark.parametrize("path", [
     "/static/app.js",
+    "/static/weather.js",
+    "/static/weatherview.js",
     "/static/style.css",
     "/static/vendor/leaflet/leaflet.js",
     "/static/vendor/leaflet/leaflet.css",

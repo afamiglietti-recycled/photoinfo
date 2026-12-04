@@ -215,7 +215,7 @@ function update() {
   drawLayer.clearLayers();
   $('noPoint').hidden = !!point;
   $('info').hidden = !point;
-  if (!point) return;
+  if (!point) { WeatherView.render(null); return; }
 
   const when = getDateTime();
   const { lat, lng } = point;
@@ -280,9 +280,19 @@ function update() {
     directionLine(sunB, sun.altitude, COLORS.sun, 4,
       `Sun: ${fmtBearing(sunB)}, altitude ${(sun.altitude / RAD).toFixed(1)}°`, true);
   }
+
+  // ---- weather ----
+  WeatherView.render({
+    when, point,
+    sun: { bearing: sunB, altDeg: sun.altitude / RAD },
+    moon: { bearing: moonB, altDeg: moon.altitude / RAD },
+  });
+  if (Weather.isStale() && Weather.inWindow(when)) Weather.load(point);
 }
 
 map.on('zoomend resize', update);
+Weather.onChange(update);
+WeatherView.onPick((d) => { setDateTime(d); update(); });
 
 /* ----------------------------- the point -------------------------------- */
 
@@ -297,6 +307,7 @@ function setPoint(latlng, zoom) {
   }
   $('coords').value = `${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}`;
   if (zoom != null) map.setView(point, zoom);
+  Weather.load(point);
   update();
 }
 

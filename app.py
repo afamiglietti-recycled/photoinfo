@@ -33,7 +33,8 @@ CSP = "; ".join([
     "script-src 'self'",
     "style-src 'self'",
     "img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com",
-    "connect-src https://nominatim.openstreetmap.org",
+    "connect-src https://nominatim.openstreetmap.org https://api.open-meteo.com"
+    " https://air-quality-api.open-meteo.com",
     "base-uri 'none'",
     "form-action 'none'",
     "frame-ancestors 'none'",

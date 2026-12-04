@@ -66,6 +66,27 @@ If the site shows an error, check these logs (in the node's log viewer or over W
 Commit and push to `main`. Within about 5 minutes the site updates by itself.
 Run `python -m pytest` before pushing.
 
+## Later: paid Open-Meteo plan (if the app becomes commercial)
+Open-Meteo's free API is for non-commercial use only (pricing: https://open-meteo.com/en/pricing,
+terms: https://open-meteo.com/en/terms). A paid plan comes with an API key, which must
+**not** be put in the browser code, since anyone could copy it. The plan:
+
+1. Add a route to `app.py`, such as `/api/weather/<kind>`, that:
+   - accepts only GET, and only the query parameters the page uses (`latitude`,
+     `longitude`, `hourly`, `models`, `timezone`, `timeformat`, `past_hours`,
+     `forecast_hours`), each checked against an allow-list or a number range;
+   - forwards them to Open-Meteo's paid ("customer") API address with the key added;
+   - reads the key from an environment variable (in Reclaim Cloud: the node's
+     **Variables** settings), never from a file in the repo;
+   - has a timeout, caps the response size, and adds simple rate limiting.
+2. In `static/weather.js`, point `WEATHER_CONFIG.forecastUrl` and `airQualityUrl` at
+   those routes.
+3. In `app.py`'s Content-Security-Policy, change `connect-src` to `'self'` plus Nominatim
+   (the Open-Meteo hosts are no longer contacted by browsers), and update the test.
+
+At that point the server will see each pin's location in passing. It should still store
+nothing, and the privacy note on the page should say so.
+
 ## Later: custom domain through Cloudflare
 1. In Reclaim Cloud: open the environment's **Settings → Custom Domains** and bind your
    domain (e.g. `sun.example.com`).
