@@ -323,6 +323,46 @@ $('coordForm').addEventListener('submit', (e) => {
   setPoint({ lat: parts[0], lng: parts[1] }, Math.max(map.getZoom(), 13));
 });
 
+$('coordToggle').addEventListener('click', () => {
+  const form = $('coordForm');
+  form.hidden = !form.hidden;
+  $('coordToggle').setAttribute('aria-expanded', String(!form.hidden));
+  $('coordToggle').textContent = form.hidden ? 'Enter latitude / longitude' : 'Hide latitude / longitude';
+  if (!form.hidden) $('coords').focus();
+});
+
+/* --------------------------- use my location ---------------------------- */
+
+// The browser asks the visitor for permission. The position stays in the page:
+// it is used like a dropped pin and never sent to this site's server.
+function locMessage(text) {
+  $('locMsg').textContent = text;
+  $('locMsg').hidden = !text;
+}
+
+$('locateBtn').addEventListener('click', () => {
+  const btn = $('locateBtn');
+  if (btn.classList.contains('busy')) return;
+  if (!('geolocation' in navigator)) { locMessage('Your browser cannot share its location.'); return; }
+  btn.classList.add('busy');
+  locMessage('');
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      btn.classList.remove('busy');
+      const lat = Number(pos.coords.latitude), lng = Number(pos.coords.longitude);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) { locMessage('Could not get your location.'); return; }
+      setPoint({ lat, lng }, Math.max(map.getZoom(), 14));
+    },
+    (err) => {
+      btn.classList.remove('busy');
+      locMessage(err.code === err.PERMISSION_DENIED
+        ? 'Location access was blocked. You can allow it in your browser settings.'
+        : 'Could not get your location. Please try again.');
+    },
+    { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 },
+  );
+});
+
 /* ------------------------------ search ---------------------------------- */
 
 function listMessage(ul, text) {

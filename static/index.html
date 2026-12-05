@@ -16,11 +16,14 @@
       <form id="searchForm" class="row">
         <input id="search" type="text" placeholder="Search a place or address…" aria-label="Search a place or address">
         <button type="submit">Search</button>
+        <button id="locateBtn" type="button" title="Use my location" aria-label="Use my location">⌖</button>
       </form>
-      <form id="coordForm" class="row">
+      <button id="coordToggle" class="link-btn" type="button" aria-expanded="false" aria-controls="coordForm">Enter latitude / longitude</button>
+      <form id="coordForm" class="row" hidden>
         <input id="coords" type="text" placeholder="lat, long  (e.g. 40.7128, -74.0060)" aria-label="Coordinates">
         <button type="submit">Go</button>
       </form>
+      <p id="locMsg" class="hint" hidden></p>
       <p class="hint">Or click the map to drop a pin. Searches go to OpenStreetMap Nominatim, not this site.</p>
     </div>
   </div>

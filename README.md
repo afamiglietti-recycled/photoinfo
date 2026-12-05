@@ -12,6 +12,8 @@ fog, wind, temperature, haze/smoke).
 ## Privacy by design
 - All astronomy runs in the visitor's browser. The server never receives the chosen
   location, date or time.
+- "Use my location" asks the browser for permission; the position is used only like a
+  dropped pin and is never sent to this site's server.
 - The server stores nothing: no database, cookies, sessions, local storage or uploads.
 - Outside services the browser talks to directly: OpenStreetMap (street tiles), Esri
   (satellite tiles), OpenStreetMap Nominatim (place search, only when you search) and

@@ -35,6 +35,13 @@ def test_csp_allows_only_expected_outside_hosts():
     }
 
 
+def test_permissions_policy_allows_only_own_geolocation(client):
+    policy = client.get("/").headers["Permissions-Policy"]
+    assert "geolocation=(self)" in policy
+    for feature in ("camera", "microphone", "payment", "usb"):
+        assert f"{feature}=()" in policy
+
+
 @pytest.mark.parametrize("path", [
     "/static/app.js",
     "/static/weather.js",

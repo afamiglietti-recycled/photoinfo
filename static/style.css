@@ -26,7 +26,16 @@ body { display: flex; }
   box-shadow: 0 4px 16px rgba(0,0,0,.18);
   padding: 10px 12px 8px;
 }
-#locPanel .row:last-of-type { margin-bottom: 0; }
+[hidden] { display: none !important; }
+#locPanel .row { margin-bottom: 4px; }
+#locateBtn { font-size: 17px; line-height: 1; padding: 4px 9px; }
+#locateBtn.busy { opacity: .5; cursor: progress; }
+.link-btn {
+  border: none; background: none; padding: 0; color: var(--accent); font-size: 12px; cursor: pointer;
+}
+.link-btn:hover { background: none; text-decoration: underline; }
+#coordForm { margin-top: 6px; }
+#locMsg { color: #b03a2e; }
 #locPanel .hint { margin-top: 6px; font-size: 11px; }
 #locPanel .results { max-height: 40vh; overflow-y: auto; }
 #locPanel .results:not(:empty) { margin-bottom: 6px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
