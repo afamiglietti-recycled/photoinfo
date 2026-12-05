@@ -15,7 +15,21 @@
 html, body { margin: 0; height: 100%; font: 14px/1.4 "Segoe UI", system-ui, sans-serif; color: var(--text); background: var(--bg); }
 body { display: flex; }
 
-#map { flex: 1; height: 100%; }
+#mapWrap { flex: 1; height: 100%; position: relative; min-width: 0; }
+#map { position: absolute; inset: 0; }
+
+/* Floating location panel at the bottom of the map */
+#locPanel {
+  position: absolute; z-index: 1000; bottom: 44px; left: 50%; transform: translateX(-50%);
+  width: min(440px, calc(100% - 24px));
+  background: rgba(255,255,255,.96); border: 1px solid var(--border); border-radius: 14px;
+  box-shadow: 0 4px 16px rgba(0,0,0,.18);
+  padding: 10px 12px 8px;
+}
+#locPanel .row:last-of-type { margin-bottom: 0; }
+#locPanel .hint { margin-top: 6px; font-size: 11px; }
+#locPanel .results { max-height: 40vh; overflow-y: auto; }
+#locPanel .results:not(:empty) { margin-bottom: 6px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
 
 #panel {
   width: 360px; height: 100%; overflow-y: auto; overflow-x: hidden;
@@ -83,7 +97,9 @@ a { color: var(--accent); }
 @media (max-width: 800px) {
   body { flex-direction: column; height: auto; }
   html, body { height: auto; }
-  #map { flex: none; height: 60vh; }
+  #mapWrap { flex: none; height: 60vh; }
+  #locPanel { bottom: 40px; padding: 8px 10px 6px; }
+  #locPanel .results { max-height: 25vh; }
   #panel { width: 100%; height: auto; border-left: none; border-top: 1px solid var(--border); }
 }
 

@@ -8,24 +8,24 @@
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <div id="map"></div>
+  <div id="mapWrap">
+    <div id="map"></div>
 
-  <aside id="panel">
-    <section>
-      <h2>Location</h2>
+    <div id="locPanel" role="search" aria-label="Location">
+      <ul id="searchResults" class="results"></ul>
       <form id="searchForm" class="row">
-        <input id="search" type="text" placeholder="Search a place or address…">
+        <input id="search" type="text" placeholder="Search a place or address…" aria-label="Search a place or address">
         <button type="submit">Search</button>
       </form>
-      <ul id="searchResults" class="results"></ul>
-      <p class="hint">Search by OpenStreetMap Nominatim. Your search text goes to them, not to this site.</p>
       <form id="coordForm" class="row">
-        <input id="coords" type="text" placeholder="lat, long  (e.g. 40.7128, -74.0060)">
+        <input id="coords" type="text" placeholder="lat, long  (e.g. 40.7128, -74.0060)" aria-label="Coordinates">
         <button type="submit">Go</button>
       </form>
-      <p class="hint">Or click the map to drop a pin (drag it to move).</p>
-    </section>
+      <p class="hint">Or click the map to drop a pin. Searches go to OpenStreetMap Nominatim, not this site.</p>
+    </div>
+  </div>
 
+  <aside id="panel">
     <section>
       <h2>Date &amp; time <span class="sub">(your device's time)</span></h2>
       <div class="row">
