@@ -10,6 +10,8 @@ const WeatherView = (() => {
   const NS = 'http://www.w3.org/2000/svg';
   const Y_MAX_M = 12200;            // ~40,000 ft
   const CLOUD_FILL = '#5f6672';
+  const FOG_FILL = '#8e6bbf';
+  const FOG_MIN = 20;               // fog chance (%) worth mentioning
   let metric = false;
   let rayBody = 'sun';
   let onPick = () => {};
@@ -78,6 +80,12 @@ const WeatherView = (() => {
     95: 'Thunderstorm', 96: 'Thunderstorm, hail', 99: 'Thunderstorm, hail',
   };
 
+  function fogWords(pct) {
+    if (pct >= 70) return 'Fog likely';
+    if (pct >= 45) return 'Fog possible';
+    return 'Slight chance of fog';
+  }
+
   function hazeText(aod) {
     if (aod < 0.1) return 'very clear air';
     if (aod < 0.2) return 'clear';
@@ -110,6 +118,12 @@ const WeatherView = (() => {
           fill: CLOUD_FILL, 'fill-opacity': (c / 100) * 0.9 }, svg);
         tip(r, `${new Date(data.times[i]).toLocaleString([], { weekday: 'short', hour: 'numeric' })}: ${Math.round(c)}% at ${U.alt(h)}`);
       });
+      const fog = Weather.fogAt(i);
+      if (fog.pct >= FOG_MIN) {
+        const r = el('rect', { x: x(i), y: T + ph - 6, width: pw / n + 0.3, height: 6,
+          fill: FOG_FILL, 'fill-opacity': fog.pct / 100 }, svg);
+        tip(r, `${new Date(data.times[i]).toLocaleString([], { weekday: 'short', hour: 'numeric' })}: ${fogWords(fog.pct).toLowerCase()} (${fog.pct}%)`);
+      }
     }
     for (const [m, s] of altTicks()) {
       el('line', { x1: L - 3, x2: L, y1: y(m), y2: y(m), stroke: '#8a8a94' }, svg);
@@ -164,7 +178,10 @@ const WeatherView = (() => {
       el('rect', { x: h, y: 0, width: 1.02, height: 10, fill: '#e3eefa' }, g);
       el('rect', { x: h, y: 0, width: 1.02, height: 10, fill: CLOUD_FILL, 'fill-opacity': (cloud / 100) * 0.85 }, g);
       if (pop > 0) el('rect', { x: h + 0.15, y: 10 - (6 * pop) / 100, width: 0.7, height: (6 * pop) / 100, fill: '#2f6fde' }, g);
-      tip(g, `${t.toLocaleTimeString([], { hour: 'numeric' })}: ${Math.round(cloud)}% cloud, ${Math.round(pop)}% chance of rain`);
+      const fog = Weather.fogAt(i);
+      if (fog.pct >= FOG_MIN) el('rect', { x: h, y: 0, width: 1.02, height: 3, fill: FOG_FILL, 'fill-opacity': fog.pct / 100 }, g);
+      const fogTxt = fog.pct >= FOG_MIN ? `, ${fog.pct}% chance of fog` : '';
+      tip(g, `${t.toLocaleTimeString([], { hour: 'numeric' })}: ${Math.round(cloud)}% cloud, ${Math.round(pop)}% chance of rain${fogTxt}`);
     }
     box.hidden = !any;
     if (any) box.appendChild(svg);
@@ -208,6 +225,18 @@ const WeatherView = (() => {
           fill: CLOUD_FILL, 'fill-opacity': (c / 100) * 0.9 }, svg);
       });
     }
+    const cross = Weather.rayCrossings(i, body.bearing, alt);
+    const fog = cross.fog;
+    if (fog.pct >= FOG_MIN) {
+      // Fog at the pin, fading out with distance (we only know the pin). It is
+      // drawn taller than its real depth so it shows at this scale.
+      const fh = Math.max(13, y(0) - y(fog.depthM));
+      for (let k = 0; k < 8; k++) {
+        el('rect', { x: x((maxD * 0.3 * k) / 8), y: T + ph - fh, width: (pw * 0.3) / 8 + 0.3, height: fh,
+          fill: FOG_FILL, 'fill-opacity': (fog.pct / 100) * 0.9 * (1 - k / 9) }, svg);
+      }
+      label(svg, L + 3, T + ph - fh - 3, 'fog?', 'start', 'wx-axis wx-bold');
+    }
     // The ray (curves upward relative to the ground because the earth curves away).
     const pts = [];
     let end = null;
@@ -226,7 +255,6 @@ const WeatherView = (() => {
     el('polyline', { points: pts.join(' '), fill: 'none', stroke: color, 'stroke-width': 2.5, 'stroke-linecap': 'round' }, svg);
     el('circle', { cx: end[0], cy: end[1], r: 6, fill: color, stroke: '#fff', 'stroke-width': 1.5 }, svg);
 
-    const cross = Weather.rayCrossings(i, body.bearing, alt);
     for (const l of cross.layers) {
       if (l.km == null || l.km > maxD) continue;
       el('circle', { cx: x(l.km), cy: y(l.base), r: 3.5, fill: '#fff', stroke: '#b9770e', 'stroke-width': 1.5 }, svg);
@@ -243,13 +271,27 @@ const WeatherView = (() => {
     el('rect', { x: L, y: T, width: pw, height: ph, fill: 'none', stroke: '#b9bec8' }, svg);
 
     line(`Looking ${body.bearing.toFixed(0)}° ${compass(body.bearing)}, ${bodyName} ${alt.toFixed(1)}° above the horizon.`);
+    const hasFog = fog.pct >= FOG_MIN;
+    if (hasFog) {
+      line(`${fogWords(fog.pct)} at the pin (${fog.pct}%): ${fog.reasons.join(', ')}.`, 'wx-strong wx-fog');
+      const ifForms = fog.pct >= 70 ? '' : 'If it forms, ';
+      const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+      line(fog.blocks >= 0.8 ? cap(`${ifForms}it would hide the ${bodyName}.`)
+        : fog.blocks >= 0.35 ? cap(`${ifForms}the ${bodyName} would be dim or hidden.`)
+          : `The ${bodyName} is high enough that it would likely show through shallow fog.`, 'wx-item');
+    }
     if (!cross.layers.length) {
       line('No cloud forecast along the line of sight.');
     } else {
       for (const l of cross.layers.slice(0, 5)) {
         line(`Crosses ${l.type} (${Math.round(l.cover)}%) at ${U.alt(l.base)}, ${U.dist(l.km)} away`, 'wx-item');
       }
+    }
+    if (cross.layers.length || hasFog) {
       line(`Rough chance the ${bodyName} is hidden: ${cross.hiddenPct}%`, 'wx-strong');
+    }
+    if (hasFog) {
+      line(`Fog is judged from forecast visibility, humidity and wind at the pin, and assumed about ${U.alt(fog.depthM)} deep.`, 'hint');
     }
     if (cross.tooFar) line(`Higher levels are crossed more than ${U.dist(Weather.MAX_KM)} away and aren't counted.`, 'hint');
   }
@@ -270,7 +312,7 @@ const WeatherView = (() => {
     const code = s.weather_code[i];
     const vis = s.visibility[i];
     const cloud = s.cloud_cover[i];
-    const fog = code === 45 || code === 48 || (vis != null && vis < 1000);
+    const fog = Weather.fogAt(i);
     // Codes 0-3 only describe cloudiness; describe it from the same cloud model
     // as the charts so the panel doesn't contradict itself.
     let cond = code != null ? (WMO[code] || `Code ${code}`) : null;
@@ -285,7 +327,9 @@ const WeatherView = (() => {
       const amt = s.precipitation[i] ? `, ${U.precip(s.precipitation[i])}` : '';
       row('Rain/snow', `${Math.round(s.precipitation_probability[i])}% chance${amt}`);
     }
-    row('Visibility', vis != null ? `${U.vis(vis)}${fog ? ' (fog)' : ''}` : null);
+    row('Visibility', vis != null ? U.vis(vis) : null);
+    const fogLevel = fog.pct >= 70 ? 'Likely' : fog.pct >= 45 ? 'Possible' : 'Slight chance';
+    row('Fog', fog.pct >= FOG_MIN ? `${fogLevel} (${fog.pct}%)` : 'Unlikely');
     if (s.wind_speed_10m[i] != null) {
       const dir = s.wind_direction_10m[i] != null ? `from ${compass(s.wind_direction_10m[i])} ` : '';
       const gust = s.wind_gusts_10m[i] != null ? `, gusts ${U.speed(s.wind_gusts_10m[i])}` : '';
@@ -343,9 +387,10 @@ const WeatherView = (() => {
     drawChart(data, when, point);
 
     const layers = Weather.layersAt(i);
-    $('wxLayers').textContent = layers.length
-      ? `Over the pin: ${layers.map(l => `${l.type} ${U.alt(l.base)}`).join(' · ')}`
-      : 'Over the pin: no cloud layers';
+    const fogNow = Weather.fogAt(i);
+    const parts = layers.map(l => `${l.type} ${U.alt(l.base)}`);
+    if (fogNow.pct >= FOG_MIN) parts.unshift(`${fogWords(fogNow.pct).toLowerCase()} at the ground`);
+    $('wxLayers').textContent = parts.length ? `Over the pin: ${parts.join(' · ')}` : 'Over the pin: no cloud layers';
 
     const body = rayBody === 'moon' ? ctx.moon : ctx.sun;
     drawRay(data, i, body, rayBody, rayBody === 'moon' ? '#4c6ef5' : '#f39c12');

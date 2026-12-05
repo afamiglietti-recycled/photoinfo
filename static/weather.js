@@ -42,7 +42,9 @@ const Weather = (() => {
   const EARTH_R_KM = 6371;
 
   const SURFACE_VARS = ['visibility', 'precipitation_probability', 'precipitation',
-    'weather_code', 'wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m', 'temperature_2m'];
+    'weather_code', 'wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m', 'temperature_2m',
+    'dew_point_2m', 'relative_humidity_2m'];
+  const FOG_DEPTH_M = 150;             // typical depth of a fog bank (often 50-300 m)
   const CLOUD_VARS = LEVELS.map(p => `cloud_cover_${p}hPa`);
   const HEIGHT_VARS = LEVELS.map(p => `geopotential_height_${p}hPa`);
 
@@ -111,6 +113,12 @@ const Weather = (() => {
       return z == null ? null : (z - elevation > 30 ? z - elevation : null);
     }));
     const cover = times.map((_, i) => LEVELS.map((_, j) => (heights[i][j] == null ? 0 : covers[j][i] ?? 0)));
+    // Cloud at levels within 200 m of the ground (cloud touching the ground is fog).
+    const groundCloud = times.map((_, i) => LEVELS.reduce((m, _, j) => {
+      const z = heightsRaw[j][i];
+      const agl = z == null ? null : z - elevation;
+      return agl != null && agl >= 0 && agl <= 200 ? Math.max(m, covers[j][i] ?? 0) : m;
+    }, 0));
 
     // ring[dir][dist][hour][level]
     let ringData = null;
@@ -134,7 +142,7 @@ const Weather = (() => {
       ? { aod: alignTo(times, air, 'aerosol_optical_depth'), pm25: alignTo(times, air, 'pm2_5') }
       : null;
 
-    return { point, times, elevation, heights, cover, ring: ringData, surface, air: airData, fetchedAt: Date.now() };
+    return { point, times, elevation, heights, cover, groundCloud, ring: ringData, surface, air: airData, fetchedAt: Date.now() };
   }
 
   async function fetchAll(point, signal) {
@@ -265,6 +273,38 @@ const Weather = (() => {
     return (km * Math.tan(altDeg * Math.PI / 180) + (km * km) / (2 * EARTH_R_KM)) * 1000;
   }
 
+  // Rough chance (%) of fog at the pin for hour i, from several signals:
+  // forecast fog, low visibility not caused by rain/snow, air at or near
+  // saturation with light wind, and cloud down to the ground in ECMWF.
+  // visM: visibility to assume inside the fog (m).
+  function fogAt(i) {
+    const d = state.data, s = d.surface;
+    const code = s.weather_code[i], vis = s.visibility[i], rh = s.relative_humidity_2m[i];
+    const t = s.temperature_2m[i], td = s.dew_point_2m[i], wind = s.wind_speed_10m[i];
+    const precip = code != null && code >= 51;   // low visibility from rain/snow isn't fog
+    const signals = [];
+    if (code === 45 || code === 48) signals.push([90, 'fog in the forecast']);
+    if (vis != null && !precip) {
+      if (vis < 1000) signals.push([90, 'very low visibility']);
+      else if (vis < 2000) signals.push([55, 'low visibility (mist)']);
+      else if (vis < 5000 && rh != null && rh >= 95) signals.push([30, 'reduced visibility, very humid air']);
+    }
+    const spread = t != null && td != null ? t - td : null;
+    if (spread != null && !precip && (wind == null || wind <= 12)) {
+      if (spread <= 0.5) signals.push([55, 'air almost saturated, light wind']);
+      else if (spread <= 1.5) signals.push([30, 'air near saturation, light wind']);
+    }
+    if (d.groundCloud && d.groundCloud[i] >= 90) signals.push([55, 'cloud down to the ground']);
+    const fog = { pct: 0, reasons: [], visM: 400, depthM: FOG_DEPTH_M };
+    if (!signals.length) return fog;
+    signals.sort((a, b) => b[0] - a[0]);
+    fog.pct = signals[0][0];
+    if (signals.filter(x => x[0] >= 30).length >= 2) fog.pct = Math.min(95, fog.pct + 15);
+    fog.reasons = signals.map(x => x[1]);
+    if (vis != null && vis < 5000 && !precip) fog.visM = Math.max(50, vis);
+    return fog;
+  }
+
   // Layers the ray to the sun/moon passes through, using the forecast at the
   // point where the ray crosses each level. Rough chance of being hidden:
   // layers treated as independent, each blocking with probability = cover.
@@ -275,13 +315,23 @@ const Weather = (() => {
     let tooFar = false;
     LEVELS.forEach((_, j) => { if (crossKm[j] != null && crossKm[j] > MAX_KM) tooFar = true; });
     for (const l of layers) l.km = crossKm[l.levels[0]];
-    const clear = layers.reduce((p, l) => p * (1 - l.cover / 100), 1);
-    return { layers, hiddenPct: Math.round((1 - clear) * 100), tooFar };
+    let clear = layers.reduce((p, l) => p * (1 - l.cover / 100), 1);
+    // Fog at the pin: the lower the body, the longer the path through the fog.
+    // Optical depth from visibility (Koschmieder: extinction = 3.9 / visibility);
+    // at an optical depth of about 3 the disk is lost.
+    const fog = fogAt(i);
+    fog.blocks = 0;
+    if (fog.pct > 0 && altDeg > 0) {
+      const pathM = fog.depthM / Math.max(Math.sin(altDeg * Math.PI / 180), 0.01);
+      fog.blocks = Math.min(1, (3.912 * pathM / fog.visM) / 3);
+      clear *= 1 - (fog.pct / 100) * fog.blocks;
+    }
+    return { layers, fog, hiddenPct: Math.round((1 - clear) * 100), tooFar };
   }
 
   return {
     LEVELS, MAX_KM,
-    load, clear, isStale, inWindow, hourIndex, coverAt, layersAt, rayCrossings,
+    load, clear, isStale, inWindow, hourIndex, coverAt, layersAt, rayCrossings, fogAt,
     rayDistanceKm, rayHeightM,
     get state() { return state; },
     onChange(fn) { listener = fn; },
