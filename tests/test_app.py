@@ -32,6 +32,17 @@ def test_csp_allows_only_expected_outside_hosts():
         "https://nominatim.openstreetmap.org",
         "https://api.open-meteo.com",
         "https://air-quality-api.open-meteo.com",
+        "https://mesonet.agron.iastate.edu",
+    }
+
+
+def test_csp_images_only_from_expected_hosts():
+    img = next(p for p in CSP.split("; ") if p.startswith("img-src"))
+    assert set(img.split()[1:]) == {
+        "'self'", "data:",
+        "https://tile.openstreetmap.org",
+        "https://server.arcgisonline.com",
+        "https://mesonet.agron.iastate.edu",
     }
 
 
@@ -46,6 +57,7 @@ def test_permissions_policy_allows_only_own_geolocation(client):
     "/static/app.js",
     "/static/weather.js",
     "/static/weatherview.js",
+    "/static/radar.js",
     "/static/style.css",
     "/static/vendor/leaflet/leaflet.js",
     "/static/vendor/leaflet/leaflet.css",

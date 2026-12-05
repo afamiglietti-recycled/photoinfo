@@ -132,3 +132,16 @@ a { color: var(--accent); }
   font-size: 10px; padding: 0 3px; color: #7a4a00;
 }
 .wx-layers .wx-fog { color: #6a4a9c; }
+
+.radar-status {
+  background: rgba(255,255,255,.92); border: 1px solid var(--border); border-radius: 6px;
+  padding: 3px 8px; font-size: 12px; color: #333; box-shadow: 0 1px 4px rgba(0,0,0,.15);
+}
+.radar-status.forecast { border: 1.5px dashed #6a4a9c; color: #4b2f7a; font-style: italic; }
+/* Forecast radar: diagonal stripes cut into the echoes (transparent areas stay clear). */
+.radar-forecast img.leaflet-tile {
+  --stripes: linear-gradient(45deg, #000 25%, rgba(0,0,0,.2) 25%, rgba(0,0,0,.2) 50%,
+    #000 50%, #000 75%, rgba(0,0,0,.2) 75%);
+  -webkit-mask-image: var(--stripes); -webkit-mask-size: 8px 8px;
+  mask-image: var(--stripes); mask-size: 8px 8px;
+}

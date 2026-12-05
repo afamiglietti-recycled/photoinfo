@@ -32,9 +32,10 @@ CSP = "; ".join([
     "default-src 'none'",
     "script-src 'self'",
     "style-src 'self'",
-    "img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com",
+    "img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com"
+    " https://mesonet.agron.iastate.edu",
     "connect-src https://nominatim.openstreetmap.org https://api.open-meteo.com"
-    " https://air-quality-api.open-meteo.com",
+    " https://air-quality-api.open-meteo.com https://mesonet.agron.iastate.edu",
     "base-uri 'none'",
     "form-action 'none'",
     "frame-ancestors 'none'",

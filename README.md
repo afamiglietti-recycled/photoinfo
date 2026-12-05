@@ -9,6 +9,10 @@ side view of the sun's (or moon's) ray passing through the cloud layers toward t
 horizon, an hour-by-hour strip above the time slider, and conditions (rain, visibility,
 fog, wind, temperature, haze/smoke).
 
+An optional radar layer (lower 48 US states) follows the time slider: observed radar for
+past times (back to 2011) and forecast radar from the HRRR model up to about 16-18 hours
+ahead.
+
 ## Privacy by design
 - All astronomy runs in the visitor's browser. The server never receives the chosen
   location, date or time.
@@ -17,7 +21,9 @@ fog, wind, temperature, haze/smoke).
 - The server stores nothing: no database, cookies, sessions, local storage or uploads.
 - Outside services the browser talks to directly: OpenStreetMap (street tiles), Esri
   (satellite tiles), OpenStreetMap Nominatim (place search, only when you search) and
-  Open-Meteo (weather, when you drop a pin: the pin and 32 points up to 100 km around it).
+  Open-Meteo (weather, when you drop a pin: the pin and 32 points up to 100 km around it),
+  and the Iowa Environmental Mesonet (radar images for the map area, only when the radar
+  layer is on).
 - The web server keeps its normal access logs (visitor IP, page requested).
 
 ## Run locally
@@ -38,6 +44,8 @@ See [DEPLOY.md](DEPLOY.md) (Reclaim Cloud, auto-deploy from GitHub).
 - `static/weather.js` – fetches and interprets Open-Meteo data (clouds from the ECMWF
   model, surface weather from the best local model, haze from the air-quality API)
 - `static/weatherview.js` – draws the cloud chart, hour strip, ray view and conditions
+- `static/radar.js` – radar map layer: observed NEXRAD and HRRR forecast radar from the
+  Iowa Environmental Mesonet, matched to the selected time
 - `static/vendor/` – Leaflet 1.9.4 and SunCalc 1.9.0, bundled so no third-party script
   CDN is involved (BSD-2 licenses included)
 - `tests/` – checks for debug mode, path traversal, methods, headers, error pages

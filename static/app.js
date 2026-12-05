@@ -83,8 +83,9 @@ L.control.layers({
   'Street map': streets,
   'Satellite': esri(),
   'Satellite + labels': L.layerGroup([esri(), esriLabels]),
-}, null, { collapsed: false }).addTo(map);
+}, { 'Radar (US)': Radar.layer }, { collapsed: false }).addTo(map);
 L.control.scale().addTo(map);
+Radar.init(map);
 
 const drawLayer = L.layerGroup().addTo(map);
 let marker = null;
@@ -213,6 +214,7 @@ function update() {
   const size = map.getSize();
   LINE_PX = Math.max(80, Math.min(260, 0.4 * Math.min(size.x, size.y)));
   drawLayer.clearLayers();
+  Radar.setTime(getDateTime());
   $('noPoint').hidden = !!point;
   $('info').hidden = !point;
   if (!point) { WeatherView.render(null); return; }
