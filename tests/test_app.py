@@ -43,6 +43,7 @@ def test_csp_images_only_from_expected_hosts():
         "https://tile.openstreetmap.org",
         "https://server.arcgisonline.com",
         "https://mesonet.agron.iastate.edu",
+        "https://elevation-tiles-prod.s3.amazonaws.com",
     }
 
 
@@ -58,6 +59,7 @@ def test_permissions_policy_allows_only_own_geolocation(client):
     "/static/weather.js",
     "/static/weatherview.js",
     "/static/radar.js",
+    "/static/contours.js",
     "/static/style.css",
     "/static/vendor/leaflet/leaflet.js",
     "/static/vendor/leaflet/leaflet.css",
