@@ -15,6 +15,15 @@ ahead. An elevation contour layer (worldwide) works over both the street and sat
 A photo layer shows geotagged, freely licensed Wikimedia Commons photos when zoomed in to
 about 3 miles across, with credit, license and a link to each original.
 
+The terrain horizon uses elevation data around the pin (out to 150 km) to work out when
+hills and mountains hide the sun and moon, so a ridge to the southwest puts the pin in
+shadow before the flat-horizon sunset. It is shown as "Direct sun on the pin" times, a
+panorama of the horizon with the day's sun and moon paths, and dotted map lines while a
+body is behind terrain. Trees and buildings are not included, nor ground within 60 m of
+the pin; elevation data is about 15-30 m per pixel near the pin. Checked against Rjukan,
+Norway and Viganella, Italy (towns known for months of mountain shadow) and US Naval
+Observatory times on flat ground.
+
 ## Privacy by design
 - All astronomy runs in the visitor's browser. The server never receives the chosen
   location, date or time.
@@ -26,7 +35,8 @@ about 3 miles across, with credit, license and a link to each original.
   Open-Meteo (weather, when you drop a pin: the pin and 32 points up to 100 km around it),
   and the Iowa Environmental Mesonet (radar images for the map area, only when the radar
   layer is on) and AWS Terrain Tiles (elevation images for the map area, only when the
-  contour layer is on), and Wikimedia Commons (the visible map area and photo thumbnails,
+  contour layer is on, plus about 25 tiles around a dropped pin for the terrain horizon),
+  and Wikimedia Commons (the visible map area and photo thumbnails,
   only when the photo layer is on and zoomed in).
 - The web server keeps its normal access logs (visitor IP, page requested).
 
@@ -50,7 +60,10 @@ See [DEPLOY.md](DEPLOY.md) (Reclaim Cloud, auto-deploy from GitHub).
 - `static/weatherview.js` – draws the cloud chart, hour strip, ray view and conditions
 - `static/radar.js` – radar map layer: observed NEXRAD and HRRR forecast radar from the
   Iowa Environmental Mesonet, matched to the selected time
-- `static/contours.js` – elevation contours traced in the browser from AWS Terrain Tiles
+- `static/elevation.js` – loads, decodes and cleans AWS Terrain Tiles (shared)
+- `static/contours.js` – elevation contours traced in the browser from the elevation data
+- `static/horizon.js` – terrain horizon around the pin and when the sun/moon clear it
+- `static/horizonview.js` – horizon rows and the local horizon panorama
 - `static/photos.js` – geotagged Wikimedia Commons photos with credit and license popups
 - `static/vendor/` – Leaflet 1.9.4 and SunCalc 1.9.0, bundled so no third-party script
   CDN is involved (BSD-2 licenses included)

@@ -151,15 +151,17 @@ function offset(bearingDeg, px) {
   return map.layerPointToLatLng(L.point(p.x + px * Math.sin(b), p.y - px * Math.cos(b)));
 }
 
-function directionLine(bearingDeg, alt, color, weight, label, withDot) {
+// `hidden`: above the horizon but behind the terrain (dotted line).
+function directionLine(bearingDeg, alt, color, weight, label, withDot, hidden = false) {
   const end = offset(bearingDeg, LINE_PX);
   const below = alt < 0;
   L.polyline([point, end], {
-    color, weight, opacity: below ? 0.65 : 0.95, dashArray: below ? '8 8' : null, interactive: false,
+    color, weight, opacity: below || hidden ? 0.7 : 0.95,
+    dashArray: below ? '8 8' : hidden ? '2 7' : null, lineCap: hidden ? 'round' : 'butt', interactive: false,
   }).addTo(drawLayer);
   if (withDot) {
     L.circleMarker(end, {
-      radius: 8, color: '#fff', weight: 2, fillColor: color, fillOpacity: below ? 0.5 : 1,
+      radius: 8, color: '#fff', weight: 2, fillColor: color, fillOpacity: below || hidden ? 0.5 : 1,
     }).bindTooltip(label).addTo(drawLayer);
   } else {
     L.circleMarker(end, { radius: 4, color, weight: 2, fillColor: '#fff', fillOpacity: 1 })
@@ -175,6 +177,13 @@ function drawRing() {
   for (let b = 0; b <= 360; b += 5) pts.push(offset(b, LINE_PX));
   L.polyline(pts, { color: COLORS.ring, weight: 1, dashArray: '3 5', opacity: 0.8, interactive: false })
     .addTo(drawLayer);
+  // The terrain's horizon on the same sky projection, once worked out.
+  if (Horizon.state.data
+      && Horizon.state.key === `${point.lat.toFixed(4)},${point.lng.toFixed(4)}`) {
+    const hz = [];
+    for (let b = 0; b <= 360; b += 2) hz.push(offset(b, skyRadius(Math.max(0, Horizon.angleAt(b % 360)) * RAD)));
+    L.polyline(hz, { color: '#8a6d4b', weight: 2, opacity: 0.85, interactive: false }).addTo(drawLayer);
+  }
   for (const [b, t] of [[0, 'N'], [90, 'E'], [180, 'S'], [270, 'W']]) {
     L.marker(offset(b, LINE_PX + 12), {
       interactive: false,
@@ -243,9 +252,11 @@ function update() {
 
   // ---- info panel ----
   $('sunAz').textContent = fmtBearing(sunB);
-  $('sunAlt').textContent = fmtAlt(sun.altitude);
+  const sunHidden = HorizonView.behindTerrain('sun', when, point);
+  const moonHidden = HorizonView.behindTerrain('moon', when, point);
+  $('sunAlt').textContent = fmtAlt(sun.altitude) + (sunHidden ? ' · behind terrain' : '');
   $('moonAz').textContent = fmtBearing(moonB);
-  $('moonAlt').textContent = fmtAlt(moon.altitude);
+  $('moonAlt').textContent = fmtAlt(moon.altitude) + (moonHidden ? ' · behind terrain' : '');
   $('solarNoon').textContent = fmtTime(st.solarNoon);
   $('moonPhase').textContent = moonPhaseName(illum.phase);
   $('moonIllum').textContent = `${(illum.fraction * 100).toFixed(0)}%`;
@@ -287,11 +298,13 @@ function update() {
   }
   if (layerOn.moon) {
     directionLine(moonB, moon.altitude, COLORS.moon, 4,
-      `Moon: ${fmtBearing(moonB)}, altitude ${(moon.altitude / RAD).toFixed(1)}°`, true);
+      `Moon: ${fmtBearing(moonB)}, altitude ${(moon.altitude / RAD).toFixed(1)}°${moonHidden ? ', behind terrain' : ''}`,
+      true, moonHidden);
   }
   if (layerOn.sun) {
     directionLine(sunB, sun.altitude, COLORS.sun, 4,
-      `Sun: ${fmtBearing(sunB)}, altitude ${(sun.altitude / RAD).toFixed(1)}°`, true);
+      `Sun: ${fmtBearing(sunB)}, altitude ${(sun.altitude / RAD).toFixed(1)}°${sunHidden ? ', behind terrain' : ''}`,
+      true, sunHidden);
   }
 
   // ---- weather ----
@@ -301,10 +314,12 @@ function update() {
     moon: { bearing: moonB, altDeg: moon.altitude / RAD },
   });
   if (Weather.isStale() && Weather.inWindow(when)) Weather.load(point);
+  HorizonView.render({ when, point });
 }
 
 map.on('zoomend resize', update);
 Weather.onChange(update);
+Horizon.onChange(update);
 WeatherView.onPick((d) => { setDateTime(d); update(); });
 
 /* ----------------------------- the point -------------------------------- */
@@ -321,6 +336,7 @@ function setPoint(latlng, zoom) {
   $('coords').value = `${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}`;
   if (zoom != null) map.setView(point, zoom);
   Weather.load(point);
+  Horizon.load(point);
   update();
 }
 

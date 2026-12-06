@@ -56,7 +56,17 @@
           <tr><td>Sunrise</td><td id="sunrise"></td></tr>
           <tr><td>Sunset</td><td id="sunset"></td></tr>
           <tr><td>Solar noon</td><td id="solarNoon"></td></tr>
+          <tr><td>Terrain horizon</td><td id="sunHz"></td></tr>
+          <tr><td>Direct sun on the pin</td><td id="sunTerrain"></td></tr>
         </table>
+        <h3>Local horizon</h3>
+        <div id="hzStatus" class="hint"></div>
+        <div id="hzBody" hidden>
+          <div id="hzChart"></div>
+          <p class="hint">Brown = hills and mountains seen from the pin (up to 150 km away). Orange = the
+            sun's path today, blue = the moon's; faded and dashed while behind the terrain. Sunrise and
+            sunset above assume a flat horizon. Trees and buildings aren't included.</p>
+        </div>
       </section>
 
       <section>
@@ -68,6 +78,8 @@
           <tr><td>Illuminated</td><td id="moonIllum"></td></tr>
           <tr><td>Moonrise</td><td id="moonrise"></td></tr>
           <tr><td>Moonset</td><td id="moonset"></td></tr>
+          <tr><td>Terrain horizon</td><td id="moonHz"></td></tr>
+          <tr><td>Moon over the terrain</td><td id="moonTerrain"></td></tr>
         </table>
       </section>
 
@@ -116,8 +128,9 @@
     <section>
       <h2>Show on map</h2>
       <div id="layerToggles" class="toggles"></div>
-      <p class="hint">Dashed line = below the horizon. On the sun/moon path, the center of the
-        circle is straight overhead and the ring is the horizon.</p>
+      <p class="hint">Dashed line = below the horizon; dotted = above the horizon but hidden by
+        terrain. On the sun/moon path, the center of the circle is straight overhead, the ring is
+        the horizon, and the brown outline is the terrain's horizon.</p>
     </section>
   </aside>
 
@@ -126,7 +139,10 @@
   <script src="/static/weather.js"></script>
   <script src="/static/weatherview.js"></script>
   <script src="/static/radar.js"></script>
+  <script src="/static/elevation.js"></script>
   <script src="/static/contours.js"></script>
+  <script src="/static/horizon.js"></script>
+  <script src="/static/horizonview.js"></script>
   <script src="/static/photos.js"></script>
   <script src="/static/app.js"></script>
 </body>
