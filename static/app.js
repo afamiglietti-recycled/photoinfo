@@ -83,10 +83,15 @@ L.control.layers({
   'Street map': streets,
   'Satellite': esri(),
   'Satellite + labels': L.layerGroup([esri(), esriLabels]),
-}, { 'Elevation contours': Contours.layer, 'Radar (US)': Radar.layer }, { collapsed: false }).addTo(map);
+}, {
+  'Elevation contours': Contours.layer,
+  'Radar (US)': Radar.layer,
+  'Photos (Wikimedia Commons)': Photos.layer,
+}, { collapsed: false }).addTo(map);
 L.control.scale().addTo(map);
 Radar.init(map);
 Contours.init(map);
+Photos.init(map);
 // Contour colors follow the base map: brown on streets, light on satellite.
 map.on('baselayerchange', (e) => Contours.setTheme(e.layer === streets ? 'light' : 'dark'));
 // Contour units follow the weather panel's ft/m switch.

@@ -145,3 +145,12 @@ a { color: var(--accent); }
   -webkit-mask-image: var(--stripes); -webkit-mask-size: 8px 8px;
   mask-image: var(--stripes); mask-size: 8px 8px;
 }
+
+/* Photo popups */
+.photo-popup { width: 280px; font-size: 12px; }
+.photo-thumb { display: block; width: 100%; height: auto; max-height: 220px; object-fit: cover; border-radius: 4px; background: #eee; }
+.photo-title { font-weight: 600; margin: 6px 0 2px; overflow-wrap: anywhere; }
+.photo-credit { color: var(--muted); overflow-wrap: anywhere; }
+.photo-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 6px; }
+.photo-nav { white-space: nowrap; color: var(--muted); }
+.photo-nav button { padding: 0 6px; font-size: 11px; }

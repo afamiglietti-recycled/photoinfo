@@ -12,6 +12,8 @@ fog, wind, temperature, haze/smoke).
 An optional radar layer (lower 48 US states) follows the time slider: observed radar for
 past times (back to 2011) and forecast radar from the HRRR model up to about 16-18 hours
 ahead. An elevation contour layer (worldwide) works over both the street and satellite maps.
+A photo layer shows geotagged, freely licensed Wikimedia Commons photos when zoomed in to
+about 3 miles across, with credit, license and a link to each original.
 
 ## Privacy by design
 - All astronomy runs in the visitor's browser. The server never receives the chosen
@@ -24,7 +26,8 @@ ahead. An elevation contour layer (worldwide) works over both the street and sat
   Open-Meteo (weather, when you drop a pin: the pin and 32 points up to 100 km around it),
   and the Iowa Environmental Mesonet (radar images for the map area, only when the radar
   layer is on) and AWS Terrain Tiles (elevation images for the map area, only when the
-  contour layer is on).
+  contour layer is on), and Wikimedia Commons (the visible map area and photo thumbnails,
+  only when the photo layer is on and zoomed in).
 - The web server keeps its normal access logs (visitor IP, page requested).
 
 ## Run locally
@@ -48,6 +51,7 @@ See [DEPLOY.md](DEPLOY.md) (Reclaim Cloud, auto-deploy from GitHub).
 - `static/radar.js` – radar map layer: observed NEXRAD and HRRR forecast radar from the
   Iowa Environmental Mesonet, matched to the selected time
 - `static/contours.js` – elevation contours traced in the browser from AWS Terrain Tiles
+- `static/photos.js` – geotagged Wikimedia Commons photos with credit and license popups
 - `static/vendor/` – Leaflet 1.9.4 and SunCalc 1.9.0, bundled so no third-party script
   CDN is involved (BSD-2 licenses included)
 - `tests/` – checks for debug mode, path traversal, methods, headers, error pages

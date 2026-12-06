@@ -33,6 +33,7 @@ def test_csp_allows_only_expected_outside_hosts():
         "https://api.open-meteo.com",
         "https://air-quality-api.open-meteo.com",
         "https://mesonet.agron.iastate.edu",
+        "https://commons.wikimedia.org",
     }
 
 
@@ -44,6 +45,8 @@ def test_csp_images_only_from_expected_hosts():
         "https://server.arcgisonline.com",
         "https://mesonet.agron.iastate.edu",
         "https://elevation-tiles-prod.s3.amazonaws.com",
+        "https://thumb.wikimedia.org",
+        "https://upload.wikimedia.org",
     }
 
 
@@ -60,6 +63,7 @@ def test_permissions_policy_allows_only_own_geolocation(client):
     "/static/weatherview.js",
     "/static/radar.js",
     "/static/contours.js",
+    "/static/photos.js",
     "/static/style.css",
     "/static/vendor/leaflet/leaflet.js",
     "/static/vendor/leaflet/leaflet.css",
